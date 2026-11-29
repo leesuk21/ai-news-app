@@ -13,6 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `PRD.md`가 요구사항의 기준 문서다. 현재는 `create-next-app` 초기 상태이고, 아래 의존성만 설치되어 있다(앱 코드 미작성). 기능을 구현하기 전에 `PRD.md`를 먼저 읽는다.
 
+UI 작업(화면·컴포넌트·스타일)을 할 때는 아래 UI 가이드의 디자인 토큰, 레이아웃, 컴포넌트 규칙을 따른다.
+
+@ui.md
+
 ## 명령어
 
 ```bash
