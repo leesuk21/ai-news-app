@@ -33,10 +33,21 @@ Tailwind 기본 팔레트를 그대로 쓰고, 역할별로 아래 조합을 고
 | 메타 텍스트(출처·날짜) | `text-zinc-500` | `dark:text-zinc-500` |
 | 강조(주요 버튼·선택 상태) | `bg-indigo-600 text-white` | `dark:bg-indigo-500` |
 | 강조 텍스트(링크) | `text-indigo-600` | `dark:text-indigo-400` |
+| 카테고리 색 | 2.1.1 참고 | 2.1.1 참고 |
 | 성공(저장됨) | `text-emerald-700 bg-emerald-50` | `dark:text-emerald-400 dark:bg-emerald-950` |
 | 오류 | `text-red-700 bg-red-50` | `dark:text-red-400 dark:bg-red-950` |
 
 > 현재 `globals.css`의 `--background`/`--foreground` 변수는 위 페이지 배경·본문 색과 맞춰 갱신한다.
+
+### 2.1.1 카테고리 색
+
+카테고리마다 고유한 색을 하나씩 주고, **필터 칩과 뉴스 카드 배지가 같은 색**을 쓴다(정의: `src/lib/category-color.ts`).
+
+- 팔레트(순서대로): blue, emerald, amber, rose, violet, teal, orange, fuchsia. 카테고리 ID로 고르므로 이름을 바꾸거나 다른 카테고리를 지워도 색이 유지된다.
+- 배지·선택 안 된 칩: `bg-{색}-50 text-{색}-700 dark:bg-{색}-950 dark:text-{색}-300`, 호버 `hover:bg-{색}-100`.
+- 선택된 칩: `bg-{색}-700 text-white`(흰 글자 대비 AA 확보를 위해 700 단계).
+- '전체' 칩은 기존 강조색(indigo), '미분류'는 무채색(zinc).
+- 클래스 이름은 Tailwind가 찾을 수 있도록 문자열 그대로 적는다(`bg-${color}-50` 같은 동적 조합 금지).
 
 ### 2.2 타이포그래피
 
@@ -82,7 +93,7 @@ Tailwind 기본 팔레트를 그대로 쓰고, 역할별로 아래 조합을 고
 │ 오늘의 AI 뉴스                              [↻ 뉴스 가져오기] │  ← 페이지 제목 + 주요 동작
 │ 기사 24개                                                  │
 │                                                          │
-│ (전체) (모델/연구) (제품/서비스) (비즈니스/투자) … [+ 추가]   │  ← 카테고리 바
+│ (전체) (연구 & 논문) (제품 & 출시) (산업 & 비즈니스) … [+ 추가]   │  ← 카테고리 바
 │                                                          │
 │ ┌────────────┐ ┌────────────┐ ┌────────────┐             │
 │ │ 뉴스 카드    │ │ 뉴스 카드    │ │ 뉴스 카드    │             │  ← 카드 그리드
@@ -176,7 +187,7 @@ Tailwind 기본 팔레트를 그대로 쓰고, 역할별로 아래 조합을 고
     {/* 선택되지 않은 칩 */}
     <li>
       <button aria-pressed="false" className="rounded-full border border-zinc-200 bg-white px-4 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">
-        모델/연구
+        연구 & 논문
       </button>
     </li>
     {/* 카테고리 추가 버튼: 항상 맨 끝 */}
@@ -210,25 +221,25 @@ Tailwind 기본 팔레트를 그대로 쓰고, 역할별로 아래 조합을 고
 1. **상단 메타**: 카테고리 배지 · 출처 · 발행일
 2. **제목**(한국어, 최대 2줄)
 3. **요약**(한국어, 3문장 이내, 최대 4줄)
-4. **하단 동작**: 원문 링크(왼쪽) · 'Notion 저장' 버튼(오른쪽)
+4. **하단 동작**: 원문 링크(왼쪽) · '뉴스 저장' 버튼(오른쪽)
 
 ```
 ┌──────────────────────────────────────┐
-│ [모델/연구]  TechCrunch · 11월 28일    │
+│ [연구 & 논문]  TechCrunch · 11월 28일    │
 │                                      │
 │ OpenAI, 차세대 추론 모델 공개…          │
 │                                      │
 │ 요약 첫 문장. 요약 두 번째 문장.         │
 │ 요약 세 번째 문장.                     │
 │                                      │
-│ 원문 보기 ↗              [Notion 저장] │
+│ 원문 보기 ↗              [뉴스 저장] │
 └──────────────────────────────────────┘
 ```
 
 ```tsx
 <article className="flex h-full flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
   <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500">
-    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">모델/연구</span>
+    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">연구 & 논문</span>
     <span>TechCrunch</span>
     <span aria-hidden>·</span>
     <time dateTime="2026-11-28">11월 28일</time>
@@ -259,13 +270,13 @@ Tailwind 기본 팔레트를 그대로 쓰고, 역할별로 아래 조합을 고
 - 카테고리가 없으면(삭제됨) 배지를 무채색으로 '미분류' 표시: `bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400`.
 - 원문 링크는 새 탭으로 연다.
 
-### 4.5 'Notion 저장' 버튼
+### 4.5 '뉴스 저장' 버튼
 
 카드 안의 보조(Secondary) 버튼. 주요 버튼보다 눈에 덜 띄게 한다.
 
 | 상태 | 표시 | 클래스 |
 |---|---|---|
-| 기본 | 'Notion 저장' | `rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800` |
+| 기본 | '뉴스 저장' | `rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800` |
 | 저장 중 | 스피너 + '저장 중…', `disabled` | 기본 + `opacity-60 cursor-wait` |
 | 저장됨 | 체크 아이콘 + '저장됨', `disabled` | `rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400` |
 | 실패 | 기본 상태로 되돌리고 토스트로 오류 안내 | — |
@@ -310,5 +321,5 @@ Tailwind 기본 팔레트를 그대로 쓰고, 역할별로 아래 조합을 고
 ## 6. 문구(UX 라이팅)
 
 - 존댓말 해요체로 짧게 쓴다: '저장했어요', '새 뉴스가 없어요'.
-- 버튼은 동작을 명확히: '뉴스 가져오기', 'Notion 저장', '카테고리 추가'.
+- 버튼은 동작을 명확히: '뉴스 가져오기', '뉴스 저장', '카테고리 추가'.
 - 오류는 원인과 다음 행동을 함께: 'The Verge 피드를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'

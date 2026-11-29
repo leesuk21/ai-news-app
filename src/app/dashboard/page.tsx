@@ -54,10 +54,13 @@ async function DashboardContent({
         : and(eq(articles.userId, userId), eq(articles.categoryId, filter));
 
   const [categoryRows, [{ total }], uncategorizedRows] = await Promise.all([
+    // 카테고리별 기사 수는 삭제 확인 문구("뉴스 N개는 '미분류'로 이동해요")에 쓴다.
     db
-      .select({ id: categories.id, name: categories.name })
+      .select({ id: categories.id, name: categories.name, count: count(articles.id) })
       .from(categories)
+      .leftJoin(articles, eq(articles.categoryId, categories.id))
       .where(eq(categories.userId, userId))
+      .groupBy(categories.id)
       .orderBy(asc(categories.createdAt), asc(categories.id)),
     db.select({ total: count() }).from(articles).where(articleFilter),
     db
@@ -74,6 +77,7 @@ async function DashboardContent({
   const articleRows = await db
     .select({
       id: articles.id,
+      categoryId: articles.categoryId,
       source: articles.source,
       originalUrl: articles.originalUrl,
       originalTitle: articles.originalTitle,
