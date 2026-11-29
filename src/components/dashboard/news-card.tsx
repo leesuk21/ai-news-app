@@ -2,7 +2,14 @@ import type { Article } from "@/db/schema";
 
 export type NewsCardArticle = Pick<
   Article,
-  "source" | "originalUrl" | "titleKo" | "summaryKo" | "publishedAt" | "notionPageId"
+  | "source"
+  | "originalUrl"
+  | "originalTitle"
+  | "description"
+  | "titleKo"
+  | "summaryKo"
+  | "publishedAt"
+  | "notionPageId"
 > & { categoryName: string | null };
 
 const TIME_ZONE = "Asia/Seoul";
@@ -42,12 +49,15 @@ export function NewsCard({ article, now }: { article: NewsCardArticle; now: Date
       </div>
 
       <h2 className="line-clamp-2 text-base font-semibold leading-snug break-keep text-zinc-900 sm:text-lg dark:text-zinc-100">
-        {article.titleKo}
+        {article.titleKo ?? article.originalTitle}
       </h2>
 
-      <p className="line-clamp-4 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
-        {article.summaryKo}
-      </p>
+      {/* Claude로 처리하기 전에는 원문 제목·설명을 대신 보여 준다. */}
+      {(article.summaryKo ?? article.description) && (
+        <p className="line-clamp-4 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
+          {article.summaryKo ?? article.description}
+        </p>
+      )}
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
         <a

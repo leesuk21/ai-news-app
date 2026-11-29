@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { CategoryBar, type CategoryFilter } from "@/components/dashboard/category-bar";
+import { FetchNewsButton } from "@/components/dashboard/fetch-news-button";
 import { NewsCard } from "@/components/dashboard/news-card";
 import { NewsGridSkeleton } from "@/components/dashboard/news-grid-skeleton";
+import { Pagination } from "@/components/dashboard/pagination";
+
+const PAGE_SIZE = 9;
 
 export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
@@ -25,6 +29,11 @@ function parseFilter(value: string | string[] | undefined): CategoryFilter {
   return Number.isInteger(id) && id > 0 ? id : "all";
 }
 
+function parsePage(value: string | string[] | undefined): number {
+  const raw = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(raw) && raw > 0 ? raw : 1;
+}
+
 async function DashboardContent({
   searchParams,
 }: {
@@ -33,7 +42,9 @@ async function DashboardContent({
   const { userId } = await auth();
   if (!userId) return null; // 레이아웃에서 로그인 화면을 보여 준다.
 
-  const filter = parseFilter((await searchParams).category);
+  const params = await searchParams;
+  const filter = parseFilter(params.category);
+  const requestedPage = parsePage(params.page);
 
   const articleFilter =
     filter === "all"
@@ -42,27 +53,13 @@ async function DashboardContent({
         ? and(eq(articles.userId, userId), isNull(articles.categoryId))
         : and(eq(articles.userId, userId), eq(articles.categoryId, filter));
 
-  const [categoryRows, articleRows, uncategorizedRows] = await Promise.all([
+  const [categoryRows, [{ total }], uncategorizedRows] = await Promise.all([
     db
       .select({ id: categories.id, name: categories.name })
       .from(categories)
       .where(eq(categories.userId, userId))
       .orderBy(asc(categories.createdAt), asc(categories.id)),
-    db
-      .select({
-        id: articles.id,
-        source: articles.source,
-        originalUrl: articles.originalUrl,
-        titleKo: articles.titleKo,
-        summaryKo: articles.summaryKo,
-        publishedAt: articles.publishedAt,
-        notionPageId: articles.notionPageId,
-        categoryName: categories.name,
-      })
-      .from(articles)
-      .leftJoin(categories, eq(articles.categoryId, categories.id))
-      .where(articleFilter)
-      .orderBy(desc(articles.publishedAt), desc(articles.id)),
+    db.select({ total: count() }).from(articles).where(articleFilter),
     db
       .select({ id: articles.id })
       .from(articles)
@@ -70,11 +67,35 @@ async function DashboardContent({
       .limit(1),
   ]);
 
+  // 범위를 벗어난 페이지 번호는 마지막 페이지로 맞춘다.
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(requestedPage, totalPages);
+
+  const articleRows = await db
+    .select({
+      id: articles.id,
+      source: articles.source,
+      originalUrl: articles.originalUrl,
+      originalTitle: articles.originalTitle,
+      description: articles.description,
+      titleKo: articles.titleKo,
+      summaryKo: articles.summaryKo,
+      publishedAt: articles.publishedAt,
+      notionPageId: articles.notionPageId,
+      categoryName: categories.name,
+    })
+    .from(articles)
+    .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .where(articleFilter)
+    .orderBy(desc(articles.publishedAt), desc(articles.id))
+    .limit(PAGE_SIZE)
+    .offset((page - 1) * PAGE_SIZE);
+
   const now = new Date();
 
   return (
     <>
-      <PageHeading count={articleRows.length} />
+      <PageHeading count={total} />
       <CategoryBar
         categories={categoryRows}
         selected={filter}
@@ -91,6 +112,7 @@ async function DashboardContent({
           ))}
         </ul>
       )}
+      <Pagination page={page} totalPages={totalPages} category={filter} />
     </>
   );
 }
@@ -106,6 +128,7 @@ function PageHeading({ count }: { count?: number }) {
           {count === undefined ? "" : `기사 ${count}개`}
         </p>
       </div>
+      <FetchNewsButton />
     </div>
   );
 }

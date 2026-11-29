@@ -39,8 +39,11 @@ export const articles = pgTable(
     source: text("source", { enum: ["TechCrunch", "The Verge"] }).notNull(),
     originalTitle: text("original_title").notNull(),
     originalUrl: text("original_url").notNull(),
-    titleKo: text("title_ko").notNull(),
-    summaryKo: text("summary_ko").notNull(),
+    // RSS 원문 설명(HTML 제거). Claude 요약의 원재료로 쓴다.
+    description: text("description"),
+    // Claude로 처리하기 전에는 null. null인 기사만 Claude에 보낸다.
+    titleKo: text("title_ko"),
+    summaryKo: text("summary_ko"),
     // 카테고리가 삭제되면 null(미분류)이 된다.
     categoryId: integer("category_id").references(() => categories.id, {
       onDelete: "set null",
