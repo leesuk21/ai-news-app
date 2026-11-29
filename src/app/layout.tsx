@@ -31,9 +31,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* Show는 요청마다 인증 정보를 읽으므로 Suspense 안에 둔다 (cacheComponents). */}
           <Suspense fallback={null}>
             <Show when="signed-in" fallback={<SignInGate />}>
-              <header className="flex items-center justify-between border-b border-black/10 px-4 py-3 dark:border-white/15">
-                <span className="font-semibold">AI 뉴스 수집기</span>
-                <UserButton />
+              <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
+                <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+                  <span className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                    AI 뉴스 수집기
+                  </span>
+                  <UserButton />
+                </div>
               </header>
               {children}
             </Show>
